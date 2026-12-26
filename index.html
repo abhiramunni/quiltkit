@@ -422,3 +422,56 @@ function renderChecks(){
   cb.onchange=function(){S.checks[i]=cb.checked;save();renderChecks();};
   var sp=document.createElement("span");sp.textContent=s;lab.appendChild(cb);lab.appendChild(sp);el.appendChild(lab);});
 }
+function resize(cols,rows){
+ var old=S.cells,oc=S.cols,cells=[],r,c;
+ for(r=0;r<rows;r++)for(c=0;c<cols;c++)cells.push(r<S.rows&&c<oc?old[r*oc+c]:(r+c)%2);
+ S.cols=cols;S.rows=rows;S.cells=cells;}
+function buildStatic(){
+ var sc=$("sizeChips");
+ SIZES.forEach(function(s){var b=document.createElement("button");b.className="chip";b.textContent=s.name;
+  b.onclick=function(){S.block=s.block;resize(s.cols,s.rows);save();render();toast(s.name+" — "+s.cols+" × "+s.rows+" squares of "+s.block+" in");};sc.appendChild(b);});
+ var pc=$("patternChips");
+ PATTERNS.forEach(function(p,i){var b=document.createElement("button");b.className="chip";b.textContent=p;
+  b.onclick=function(){S.cells=patternCells(i,S.cols,S.rows);save();render();toast(p+" pattern applied — tap squares to make it yours");};pc.appendChild(b);});
+ var pal=$("palette");
+ FABRICS.forEach(function(f,i){var b=document.createElement("button");b.className="swatch";b.style.background=f.hex;b.textContent=f.name;
+  b.onclick=function(){S.sel=i;save();render();};pal.appendChild(b);});
+ $("troubleList").innerHTML=TROUBLE.map(function(t){return "<details><summary>"+t[0]+"</summary><p>"+t[1]+"</p></details>";}).join("");
+ $("guideGrid").innerHTML=GUIDES.map(function(g,i){return '<div class="guide"><div class="num">0'+(i+1)+'</div><h3>'+g[0]+"</h3><p>"+g[1]+"</p></div>";}).join("");
+}
+var quizI=0,quizScore=0,quizAnswered=false;
+function renderQuiz(){
+ $("quizMeta").textContent="Question "+Math.min(quizI+1,QUIZ.length)+" of "+QUIZ.length+" · Score "+quizScore+(S.best>=0?" · Best "+S.best+"/"+QUIZ.length:"");
+ if(quizI>=QUIZ.length){
+  $("quizQ").textContent="You scored "+quizScore+" of "+QUIZ.length+(quizScore===QUIZ.length?" — seam-perfect.":quizScore>=4?" — shop-ready.":" — the guides above will fix that.");
+  $("quizOpts").innerHTML="";$("quizWhy").textContent="";$("quizNext").style.display="none";$("quizRestart").style.display="";
+  if(quizScore>S.best){S.best=quizScore;save();}return;}
+ var q=QUIZ[quizI];quizAnswered=false;
+ $("quizQ").textContent=q.q;$("quizWhy").textContent="";
+ $("quizNext").style.display="none";$("quizRestart").style.display="none";
+ var box=$("quizOpts");box.innerHTML="";
+ q.opts.forEach(function(o,i){var b=document.createElement("button");b.className="qopt";b.textContent=o;
+  b.onclick=function(){if(quizAnswered)return;quizAnswered=true;
+   box.querySelectorAll(".qopt").forEach(function(el,j){if(j===q.a)el.classList.add("right");else if(j===i)el.classList.add("wrong");});
+   if(i===q.a)quizScore++;
+   $("quizWhy").textContent=q.why;$("quizNext").style.display="";
+   $("quizMeta").textContent="Question "+(quizI+1)+" of "+QUIZ.length+" · Score "+quizScore+(S.best>=0?" · Best "+S.best+"/"+QUIZ.length:"");};
+  box.appendChild(b);});
+}
+function copyText(text,msg){
+ function done(){toast(msg);}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}
+ else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done();}catch(e){toast("Copy failed — screenshot the ticket instead");}ta.remove();}}
+function wire(){
+ $("inCols").oninput=function(){resize(+this.value,S.rows);save();render();};
+ $("inRows").oninput=function(){resize(S.cols,+this.value);save();render();};
+ $("inBlock").oninput=function(){S.block=+this.value;save();render();};
+ $("inPrice").oninput=function(){S.price=Math.max(0,+this.value||0);save();render();};
+ $("inBatt").oninput=function(){S.batt=Math.max(0,+this.value||0);save();render();};
+ $("btnFill").onclick=function(){S.cells=S.cells.map(function(){return S.sel});save();render();toast("Filled with "+FABRICS[S.sel].name);};
+ $("btnRotate").onclick=function(){var nc=S.rows,nr=S.cols,cells=[],r,c;
+  for(r=0;r<nr;r++)for(c=0;c<nc;c++)cells.push(S.cells[(S.rows-1-c)*S.cols+r]);
+  S.cols=nc;S.rows=nr;S.cells=cells;save();render();toast("Design rotated");};
+ $("btnInvert").onclick=function(){var swap={0:1,1:0,2:3,3:2,4:5,5:4};
