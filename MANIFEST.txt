@@ -1,0 +1,17 @@
+QuiltKit file manifest
+index.html
+README.md
+quiltkit-hero.webp
+quiltkit-flatlay.webp
+.gitignore
+404.html
+BINDING.md
+CARE.md
+FAQ.md
+GUIDES.md
+LICENSE
+PATTERNS.md
+SIZING.md
+favicon.svg
+robots.txt
+sitemap.xml
