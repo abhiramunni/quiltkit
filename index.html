@@ -263,3 +263,56 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
   <section id="quiz" class="reveal">
     <div class="sec-head"><div class="eyebrow">Six questions</div><h2>Seam allowance smarts</h2>
     <p class="helper" id="quizMeta"></p></div>
+    <div class="panel" style="max-width:760px">
+      <h3 id="quizQ"></h3>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <p class="helper" id="quizWhy" style="margin-top:14px"></p>
+      <p style="margin-top:14px"><button class="btn small" id="quizNext" style="display:none">Next question</button>
+      <button class="btn small ghost" id="quizRestart" style="display:none">Play again</button></p>
+    </div>
+  </section>
+
+  <section id="guides" class="reveal">
+    <div class="sec-head"><div class="eyebrow">Plain-language guides</div><h2>Good to know before you cut</h2></div>
+    <div class="guides" id="guideGrid"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div><b class="serif" style="font-size:22px;color:var(--cream)">QuiltKit</b><br>
+  <span style="font-size:13.5px">Free, single-file, no signup. Your designs never leave this device.</span></div>
+  <button class="btn ghost" id="btnErase" style="color:#e8cfa5;border-color:#e8cfa5">Erase everything</button>
+</div></footer>
+
+<div class="coach" id="coach"><b id="coachTitle"></b><p id="coachText"></p>
+  <button class="btn small" id="coachNext">Next</button>
+  <button class="btn small ghost" id="coachSkip">Skip tour</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var FABRICS=[
+ {name:"Terracotta",hex:"#b5502a"},{name:"Cream",hex:"#f3e2c2"},{name:"Amber",hex:"#d98a2b"},
+ {name:"Bronze",hex:"#8a6238"},{name:"Rust",hex:"#7e3319"},{name:"Sand",hex:"#e0c491"}];
+var SIZES=[
+ {name:"Baby 36×48",cols:6,rows:8,block:6},{name:"Throw 48×60",cols:8,rows:10,block:6},
+ {name:"Single 60×84",cols:10,rows:12,block:6},{name:"Double 72×90",cols:12,rows:12,block:6},
+ {name:"Cushion 18×18",cols:6,rows:6,block:3}];
+var PATTERNS=["Checkerboard","Rail stripes","Diagonal","Diamond","Scrappy mix","Border frame"];
+var STEPS=["Wash and press the fabric (cotton shrinks a little)","Cut strips, then squares — measure twice, cut once","Lay out every square and photograph the layout","Sew squares into rows with a ¼-inch seam","Press seams to one side, alternating by row","Join the rows, nesting the seams","Layer backing, batting and top; pin or spray-baste","Quilt the layers together, centre outwards","Trim square and sew on the binding"];
+var TROUBLE=[
+ ["My squares do not line up at the corners","Almost always the seam allowance drifting. Sew a test pair, press, and measure: two 6½-inch squares sewn together should measure 12½ inches across. Adjust your needle position until they do, then sew everything the same way."],
+ ["The quilt top waves at the edges","Borders or rows stretched while sewing. Measure the quilt through the centre (not the edge), cut borders to that length, and pin at quarters before sewing. Press — never iron back and forth, which stretches bias edges."],
+ ["Colours bled in the first wash","Deep reds and rusts are the usual suspects. Pre-wash strong colours with a colour-catcher sheet, and wash the finished quilt cold with a catcher the first two times. QuiltKit's fabric maths already assumes pre-washed cotton."],
+ ["Puckers and tucks on the back","The backing was not taut or smooth enough while basting. Tape the backing flat (not stretched) to a table, smooth the batting and top over it, and baste from the centre out. Quilt from the centre too, so fullness has somewhere to go."],
+ ["My binding looks wavy and uneven","Binding strips cut slightly off-grain, or stretched while sewing. Cut 2½-inch strips carefully along the grain, join with diagonal seams, and let the machine feed the binding — do not pull it. Press it away from the quilt before folding over."],
+ ["The finished quilt is smaller than planned","Seams and quilting both take up size: expect roughly 2–4% shrinkage after quilting and the first wash. If an exact size matters (a bed, a wall), plan one extra row of squares or a wider border."]];
+var GUIDES=[
+ ["The ¼-inch rule","Quilting seams are a quarter inch, not the ⅝ inch dressmaking uses. That is why a square that finishes at 6 inches is cut at 6½. Every number in QuiltKit already includes this — cut exactly what the ticket says."],
+ ["Choosing colours that sing","Pick one dark, one medium and one light, then squint: if the three values still read clearly, the pattern will too. Terracotta, amber and cream work because their values step evenly. A phone photo in black-and-white is the honest test."],
+ ["Fabric width matters","Quilting cotton is usually 42–44 inches wide after the selvedges come off. QuiltKit assumes 42 usable inches, so its strip counts stay safe even on narrower Indian cottons. Wider fabric only ever leaves you spare."],
+ ["Batting, in plain words","Batting is the warm middle layer. Cotton batting breathes and crinkles softly after washing; polyester is loftier and cheaper; a cotton-poly blend is the easy middle path for a first quilt. Buy it 4 inches bigger all round, as shown above."],
+ ["Binding: the frame","Binding is the folded strip that wraps the raw edges — the picture frame of the quilt. A darker binding (rust or bronze here) grounds bright patchwork. QuiltKit adds 12 inches for joins and corners, the amount quilters actually need."],
+ ["Caring for the finished quilt","Wash cold, gentle cycle, with a colour catcher the first few times. Dry in shade to keep terracotta and amber from fading. Fold differently each time you store it, so creases never set in one place."]];
+var QUIZ=[
+ {q:"You want a square that finishes at 6 inches. What size do you cut?",opts:["6 inches","6½ inches","7 inches","5½ inches"],a:1,why:"Add a ¼-inch seam allowance on each side: 6 + ¼ + ¼ = 6½ inches."},
