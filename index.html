@@ -157,3 +157,56 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
   <div class="bar"><i></i></div>
   <div class="skip">Tap anywhere to skip</div>
 </div>
+
+<header><div class="wrap nav">
+  <a class="logo" href="#top"><span class="mini"><i style="background:#b5502a"></i><i style="background:#f3e2c2"></i><i style="background:#d98a2b"></i><i style="background:#8a6238"></i></span>QuiltKit</a>
+  <nav><a href="#studio">Design studio</a><a href="#fabric">Fabric &amp; cost</a><a href="#saved">Saved</a><a href="#make">Make it</a><a href="#quiz">Quiz</a><a href="#guides">Guides</a></nav>
+</div></header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">No signup · Works offline · Saved on your device</div>
+      <h1>Design the quilt. <em>Buy exactly enough</em> fabric.</h1>
+      <p class="lead">Paint your patchwork on the grid below. QuiltKit counts every square, adds the seam allowance quilters actually use, and tells you the metres of each colour, backing, batting and binding to buy — before you cut a single piece.</p>
+      <div class="stats">
+        <div class="stat"><b id="stSize">48 × 60 in</b><span>Finished size</span></div>
+        <div class="stat"><b id="stSquares">80</b><span>Squares to cut</span></div>
+        <div class="stat"><b id="stFabric">2.4 m</b><span>Top fabric to buy</span></div>
+        <div class="stat"><b id="stCost">₹2,700</b><span>Estimated total</span></div>
+      </div>
+      <p style="margin-top:24px"><a href="#studio"><button class="btn">Start designing</button></a>
+      <button class="btn ghost" id="heroShuffle">Surprise me with a pattern</button></p>
+    </div>
+    <figure class="heroimg"><img src="quiltkit-hero.webp" alt="Handmade terracotta and cream patchwork quilt draped over a wooden chair in golden window light" onerror="this.parentElement.style.background='linear-gradient(145deg,#b5502a,#d98a2b)';this.remove()"><figcaption>Terracotta, amber &amp; cream — the house palette</figcaption></figure>
+  </div>
+
+  <section id="studio" class="reveal">
+    <div class="sec-head"><div class="eyebrow">The design studio</div>
+      <h2>Paint it square by square</h2>
+      <p class="helper">Pick a fabric on the left, then tap any square to paint it. Every number on the cutting ticket updates instantly. A finished square is what you see after sewing; you always cut it half an inch bigger for the seams.</p></div>
+    <div class="studio">
+      <div class="panel">
+        <h3>1 · Size</h3>
+        <div class="chips" id="sizeChips"></div>
+        <div class="slider-row"><label>Squares across <output id="oCols"></output></label><input type="range" id="inCols" min="4" max="14" step="1"></div>
+        <div class="slider-row"><label>Squares down <output id="oRows"></output></label><input type="range" id="inRows" min="4" max="16" step="1"></div>
+        <div class="slider-row"><label>Finished square <output id="oBlock"></output></label><input type="range" id="inBlock" min="3" max="10" step="0.5"></div>
+        <h3 style="margin-top:18px">2 · Pattern</h3>
+        <div class="chips" id="patternChips"></div>
+        <h3>3 · Fabric</h3>
+        <div class="palette" id="palette"></div>
+        <p class="helper">Tap a square in the frame to paint it with the selected fabric.</p>
+      </div>
+      <div>
+        <div class="frame"><div id="grid" aria-label="Quilt design grid"></div></div>
+        <div class="grid-actions">
+          <button class="btn small ghost" id="btnFill">Fill all with selected</button>
+          <button class="btn small ghost" id="btnRotate">Rotate design</button>
+          <button class="btn small ghost" id="btnInvert">Swap light &amp; dark</button>
+        </div>
+        <p class="helper" style="margin-top:12px" id="gridNote"></p>
+      </div>
+      <div class="ticket" aria-live="polite">
+        <h3>Cutting ticket</h3><div class="sub">QuiltKit cutting counter · seam allowance ¼ in</div>
+        <div id="ticketRows"></div>
