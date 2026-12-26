@@ -475,3 +475,54 @@ function wire(){
   for(r=0;r<nr;r++)for(c=0;c<nc;c++)cells.push(S.cells[(S.rows-1-c)*S.cols+r]);
   S.cols=nc;S.rows=nr;S.cells=cells;save();render();toast("Design rotated");};
  $("btnInvert").onclick=function(){var swap={0:1,1:0,2:3,3:2,4:5,5:4};
+  S.cells=S.cells.map(function(v){return swap[v]});save();render();toast("Light and dark swapped");};
+ $("heroShuffle").onclick=function(){var i=Math.floor(Math.random()*PATTERNS.length);
+  S.cells=patternCells(i,S.cols,S.rows);save();render();toast(PATTERNS[i]+" pattern — make it yours in the studio");
+  document.getElementById("studio").scrollIntoView({behavior:"smooth"});};
+ $("btnCopy").onclick=function(){var c=calc(),lines=["QuiltKit cutting list — finished "+c.W+" × "+c.H+" in, "+c.total+" squares cut at "+c.cut+" in"];
+  c.rows.forEach(function(r){lines.push(FABRICS[r.idx].name+": "+r.n+" squares ("+r.strips+" strips) — buy "+r.buy.toFixed(1)+" m");});
+  lines.push("Backing: buy "+c.backBuy.toFixed(1)+" m, cut "+c.backW+" × "+c.backH+" in");
+  lines.push("Batting: buy "+c.backBuy.toFixed(1)+" m, cut "+c.backW+" × "+c.backH+" in");
+  lines.push("Binding: buy "+c.bindBuy.toFixed(1)+" m, cut "+c.bindStrips+" strips at 2.5 in");
+  lines.push("Estimated total: "+money(c.totalCost));
+  copyText(lines.join("\n"),"Cutting list copied — take it to the fabric shop");};
+ $("btnSave").onclick=function(){var c=calc();
+  S.saved.unshift({name:"My quilt "+c.W+"×"+c.H+" ("+new Date().toLocaleDateString("en-IN")+")",cols:S.cols,rows:S.rows,block:S.block,cells:S.cells.slice()});
+  if(S.saved.length>12)S.saved=S.saved.slice(0,12);save();renderSaved();toast("Design saved on this device");};
+ $("btnSamples").onclick=function(){S.saved=sampleDesigns().concat(S.saved.filter(function(d){return d.name.indexOf("(sample)")<0}));
+  save();renderSaved();toast("Sample designs restored");};
+ $("quizNext").onclick=function(){quizI++;renderQuiz();};
+ $("quizRestart").onclick=function(){quizI=0;quizScore=0;renderQuiz();};
+ var eraseArmed=false;
+ $("btnErase").onclick=function(){if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase everything";
+   setTimeout(function(){eraseArmed=false;$("btnErase").textContent="Erase everything";},3500);return;}
+  try{localStorage.removeItem("quiltkit_v1");}catch(e){}S=defaults();S.visited=true;S.coachDone=true;save();
+  quizI=0;quizScore=0;render();renderQuiz();this.textContent="Erase everything";toast("Everything erased — fresh cutting table");};
+}
+var coachI=0;
+function showCoach(){if(S.coachDone)return;$("coach").classList.add("show");
+ $("coachTitle").textContent=COACH[coachI][0];$("coachText").textContent=COACH[coachI][1];
+ $("coachNext").textContent=coachI===COACH.length-1?"Start quilting":"Next";}
+function wireCoach(){
+ $("coachNext").onclick=function(){coachI++;if(coachI>=COACH.length){S.coachDone=true;save();$("coach").classList.remove("show");}else showCoach();};
+ $("coachSkip").onclick=function(){S.coachDone=true;save();$("coach").classList.remove("show");};}
+function intro(){
+ var pl=$("patchlogo"),cols=["#b5502a","#f3e2c2","#d98a2b","#8a6238","#f3e2c2","#7e3319","#e0c491","#b5502a","#d98a2b","#8a6238","#f3e2c2","#b5502a","#7e3319","#e0c491","#b5502a","#f3e2c2"];
+ cols.forEach(function(hex,i){var s=document.createElement("i");s.style.background=hex;s.style.animationDelay=(i*0.05)+"s";pl.appendChild(s);});
+ var title=$("introTitle"),text=title.textContent;title.innerHTML="";
+ text.split("").forEach(function(ch,i){var sp=document.createElement("span");sp.textContent=ch;sp.style.animationDelay=(0.25+i*0.07)+"s";title.appendChild(sp);});
+ var quick=S.visited,done=false;
+ function end(){if(done)return;done=true;$("intro").classList.add("gone");
+  if(!S.visited){S.visited=true;save();setTimeout(showCoach,500);}}
+ $("intro").addEventListener("click",end);
+ $("intro").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")end();});
+ setTimeout(end,quick?900:3600);
+}
+function reveal(){
+ if(!("IntersectionObserver" in window)){document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in")});return;}
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:0.08});
+ document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});}
+buildStatic();wire();wireCoach();render();renderQuiz();intro();reveal();
+</script>
+</body>
+</html>
