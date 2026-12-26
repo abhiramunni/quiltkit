@@ -369,3 +369,56 @@ function render(){
  $("stSize").textContent=c.W+" × "+c.H+" in";$("stSquares").textContent=c.total;
  $("stFabric").textContent=c.topBuy.toFixed(1)+" m";$("stCost").textContent=money(c.totalCost);
  $("inCols").value=S.cols;$("inRows").value=S.rows;$("inBlock").value=S.block;
+ $("oCols").textContent=S.cols;$("oRows").textContent=S.rows;$("oBlock").textContent=S.block+" in finished";
+ $("inPrice").value=S.price;$("inBatt").value=S.batt;
+ var g=$("grid");g.style.gridTemplateColumns="repeat("+S.cols+",1fr)";g.innerHTML="";
+ S.cells.forEach(function(v,i){var b=document.createElement("button");b.className="cell";
+  b.style.background=FABRICS[v].hex;b.setAttribute("aria-label","Square "+(i+1)+", "+FABRICS[v].name);
+  b.onclick=function(){S.cells[i]=S.sel;save();render();};g.appendChild(b);});
+ $("gridNote").textContent="Finished quilt "+c.W+" × "+c.H+" inches ("+Math.round(c.W*2.54)+" × "+Math.round(c.H*2.54)+" cm) from "+c.total+" squares. Cut every square at "+c.cut+" inches — the extra half inch is your seam allowance.";
+ document.querySelectorAll("#palette .swatch").forEach(function(el,i){el.classList.toggle("on",i===S.sel);});
+ var tr="";
+ tr+='<div class="trow"><span>Finished size</span><b>'+c.W+" × "+c.H+' in</b></div>';
+ tr+='<div class="trow"><span>Cut each square</span><b>'+c.cut+' in</b></div>';
+ tr+='<div class="trow"><span>Total squares</span><b>'+c.total+'</b></div>';
+ c.rows.forEach(function(r){tr+='<div class="trow"><span><span class="dot" style="background:'+FABRICS[r.idx].hex+'"></span>'+FABRICS[r.idx].name+'</span><b>'+r.n+" squares · "+r.buy.toFixed(1)+' m</b></div>';});
+ tr+='<div class="trow"><span>Backing + batting</span><b>'+c.backW+" × "+c.backH+' in</b></div>';
+ tr+='<div class="trow"><span>Binding</span><b>'+c.bindStrips+" strips · "+c.bindBuy.toFixed(1)+' m</b></div>';
+ tr+='<div class="trow total"><span>Estimated total</span><b>'+money(c.totalCost)+'</b></div>';
+ $("ticketRows").innerHTML=tr;
+ $("fabricRows").innerHTML=c.rows.map(function(r){
+  return "<tr><td><span class='dot' style='background:"+FABRICS[r.idx].hex+"'></span><b>"+FABRICS[r.idx].name+"</b></td><td>"+r.n+"</td><td>"+r.strips+" × "+c.cut+" in</td><td><b>"+r.buy.toFixed(1)+" m</b></td><td>"+money(r.cost)+"</td></tr>";}).join("");
+ $("fabricNote").textContent="Each "+c.cut+"-inch strip across 42-inch fabric gives "+c.perStrip+" squares. Amounts are rounded up to the nearest 10 cm — that small spare is your insurance against one miscut.";
+ $("layerCards").innerHTML=
+  '<div class="layer" style="background:linear-gradient(145deg,#8f3a1d,#b5502a)"><h4>Backing fabric</h4><b class="big">'+c.backBuy.toFixed(1)+' m</b><p>Cut '+c.backW+" × "+c.backH+' in — 4 in bigger than the top on every side. If your fabric is narrower than '+c.backW+' in, piece two lengths together. About '+money(c.backCost)+'.</p></div>'+
+  '<div class="layer" style="background:linear-gradient(145deg,#a86f1f,#d98a2b)"><h4>Batting (the warm middle)</h4><b class="big">'+c.backBuy.toFixed(1)+' m</b><p>Same '+c.backW+" × "+c.backH+' in piece. Cotton or cotton-blend for a first quilt. About '+money(c.battCost)+'.</p></div>'+
+  '<div class="layer" style="background:linear-gradient(145deg,#6b4326,#8a6238)"><h4>Binding (the frame)</h4><b class="big">'+c.bindBuy.toFixed(1)+' m</b><p>'+c.bindStrips+' strips cut 2½ in wide, joined end to end ('+c.bindLen+' in needed including corners and joins). About '+money(c.bindCost)+'.</p></div>';
+ renderSaved();renderChecks();
+}
+function renderSaved(){
+ var el=$("savedList");
+ if(!S.saved.length){el.innerHTML='<p class="helper" style="padding:12px 0">No saved designs yet — paint something lovely and tap Save design.</p>';return;}
+ el.innerHTML="";
+ S.saved.forEach(function(d,i){
+  var row=document.createElement("div");row.className="saved-item";
+  var mini=document.createElement("div");mini.className="mini-grid";mini.style.gridTemplateColumns="repeat("+d.cols+",1fr)";
+  d.cells.forEach(function(v){var s=document.createElement("i");s.style.background=FABRICS[v].hex;mini.appendChild(s);});
+  var info=document.createElement("div");info.style.flex="1";
+  info.innerHTML="<b></b><span>"+d.cols+" × "+d.rows+" squares · "+(d.cols*d.block)+" × "+(d.rows*d.block)+" in finished</span>";
+  info.querySelector("b").textContent=d.name;
+  var load=document.createElement("button");load.className="btn small";load.textContent="Load";
+  load.onclick=function(){S.cols=d.cols;S.rows=d.rows;S.block=d.block;S.cells=d.cells.slice();save();render();toast("Loaded "+d.name);document.getElementById("studio").scrollIntoView({behavior:"smooth"});};
+  var del=document.createElement("button");del.className="btn small ghost";del.textContent="Delete";
+  del.onclick=function(){S.saved.splice(i,1);save();renderSaved();toast("Design deleted");};
+  row.appendChild(mini);row.appendChild(info);row.appendChild(load);row.appendChild(del);el.appendChild(row);});
+}
+function renderChecks(){
+ var done=S.checks.filter(Boolean).length;
+ $("checkBar").style.width=(done/STEPS.length*100)+"%";
+ $("checkNote").textContent=done+" of "+STEPS.length+" steps done"+(done===STEPS.length?" — quilt finished, well done.":"");
+ var el=$("checkList");el.innerHTML="";
+ STEPS.forEach(function(s,i){var lab=document.createElement("label");lab.className="check"+(S.checks[i]?" done":"");
+  var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!S.checks[i];
+  cb.onchange=function(){S.checks[i]=cb.checked;save();renderChecks();};
+  var sp=document.createElement("span");sp.textContent=s;lab.appendChild(cb);lab.appendChild(sp);el.appendChild(lab);});
+}
