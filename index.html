@@ -104,3 +104,56 @@ td{padding:10px 6px;border-bottom:1px solid var(--line)}
 .layer{border-radius:18px;padding:18px;color:#fff;box-shadow:var(--shadow)}
 .layer h4{font-family:Fraunces,serif;font-size:19px;margin-bottom:6px}
 .layer p{font-size:13.5px;opacity:.94}
+.layer b.big{font-size:26px;font-family:Fraunces,serif;display:block;margin:6px 0}
+/* saved / checklist */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.saved-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.saved-item b{display:block}
+.saved-item span{font-size:13px;color:var(--muted)}
+.mini-grid{display:grid;gap:1.5px;width:52px;flex:none}
+.mini-grid i{aspect-ratio:1;border-radius:1.5px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--terra);margin-top:2px;flex:none}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.progress{height:10px;background:var(--paper2);border-radius:99px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--terra));border-radius:99px;transition:width .4s}
+.flatimg{border-radius:22px;overflow:hidden;box-shadow:var(--shadow);margin-top:20px;aspect-ratio:16/10}
+.flatimg img{width:100%;height:100%;object-fit:cover;object-position:center 62%;animation:ken 20s ease-in-out infinite alternate}
+/* accordion / quiz / guides */
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:11px}
+summary{font-weight:700;cursor:pointer;font-size:16px}
+details p{color:#5b4030;margin-top:9px;font-size:14.5px}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.qopt{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px;text-align:left;font-weight:600;transition:all .15s}
+.qopt:hover{border-color:var(--amber)}
+.qopt.right{background:#eef3e2;border-color:#7d9b4e}
+.qopt.wrong{background:#fbe9e2;border-color:var(--terra)}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.guide{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 22px rgba(90,50,20,.07);transition:transform .2s}
+.guide:hover{transform:translateY(-4px)}
+.guide .num{font-family:Fraunces,serif;font-size:34px;color:var(--gold);font-weight:900}
+.guide h3{font-size:20px;margin:8px 0}
+.guide p{font-size:14.5px;color:#5b4030}
+footer{background:var(--ink);color:#e8cfa5;padding:44px 0 34px;margin-top:30px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--ink);color:var(--cream);padding:13px 22px;border-radius:99px;font-weight:700;z-index:80;transition:transform .35s;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.coach{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;background:#fffdf6;border:1.5px solid var(--gold);border-radius:20px;padding:18px 22px;box-shadow:var(--shadow);max-width:min(520px,92vw);display:none}
+.coach.show{display:block;animation:rise .4s both}
+.coach b{font-family:Fraunces,serif;font-size:19px}
+.coach p{font-size:14px;color:#5b4030;margin:6px 0 12px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:980px){.studio{grid-template-columns:1fr}.fabric-grid,.two,.hero{grid-template-columns:1fr}.guides{grid-template-columns:1fr 1fr}.heroimg{aspect-ratio:16/11}.nav nav{display:none}}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.guides,.layers,.quiz-opts{grid-template-columns:1fr}.palette{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+  <div class="patchlogo" id="patchlogo"></div>
+  <h1 id="introTitle">QuiltKit</h1>
+  <p>Patchwork, planned square by square</p>
+  <div class="bar"><i></i></div>
+  <div class="skip">Tap anywhere to skip</div>
+</div>
